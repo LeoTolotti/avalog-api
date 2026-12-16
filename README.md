@@ -1,175 +1,91 @@
-# Avalog API
+# 🎲 Avalog API
 
-API for the **Avalog - Avalon Hub** application, designed to manage users, groups, game sessions, and statistics for the Avalon game.
+REST API for **Avalog**, a web app to track and analyse sessions of the board game *The Resistance: Avalon*. It manages users, play groups, game sessions and player statistics, with JWT authentication and interactive Swagger docs.
 
----
-
-## 🛠 Technologies
-
-- **Node.js 20+**
-- **Fastify** (with TypeScript and Zod)
-- **Prisma** with PostgreSQL
-- **Docker** and **Docker Compose**
-- **Swagger** for documentation and testing
-- **JWT** for authentication
+![Node.js](https://img.shields.io/badge/Node.js_20-339933?style=flat-square&logo=node.js&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?style=flat-square&logo=typescript&logoColor=white)
+![Fastify](https://img.shields.io/badge/Fastify-000000?style=flat-square&logo=fastify&logoColor=white)
+![Prisma](https://img.shields.io/badge/Prisma-2D3748?style=flat-square&logo=prisma&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=flat-square&logo=postgresql&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white)
+![Zod](https://img.shields.io/badge/Zod-3E67B1?style=flat-square&logo=zod&logoColor=white)
 
 ---
 
-## ⚡ Main Features
+## ✨ Features
 
-- User registration, login, and profile management
-- Creation and management of groups
-- Game sessions registration with participants
-- User statistics and leaderboards
-- Achievements / badges
+- **Auth**: registration and login with hashed passwords (bcrypt) and JWT
+- **Users**: profile with nickname and avatar
+- **Groups**: create play groups and manage members
+- **Games**: register sessions with participants, roles and results
+- **Stats**: per-user statistics and a global leaderboard
+- **Achievements**: data model for badges
+- **Validation & docs**: request/response schemas with Zod, auto-generated Swagger UI
 
----
-
-## 📦 Installation
-
-1. Clone the repository:
-
-```bash
-git clone <repo-url>
-cd api-avalog
-```
-
-2. Install dependencies using **pnpm**:
-
-```bash
-pnpm install
-```
-
-3. Set up your `.env` file in the project root:
-
-```env
-PORT= ****
-JWT_SECRET= *****
-DATABASE_URL= *****
-```
-
-> Adjust `DATABASE_URL` if PostgreSQL is running on a different host or port.
-
----
-
-## 🐳 Database (Docker)
-
-The project provides a `docker-compose.yml` to run PostgreSQL:
-
-```bash
-docker compose up -d
-```
-
-- **User:** `usuario`
-- **Password:** `senha`
-- **Database:** `db`
-- **Port:** `porta`
-
-Check if it's running:
-
-```bash
-docker ps
-```
-
-To remove old volumes or reset the DB:
-
-```bash
-docker compose down -v
-```
-
----
-
-## 🏗 Prisma
-
-1. Generate the Prisma client:
-
-```bash
-pnpm prisma generate
-```
-
-2. Run migrations:
-
-```bash
-pnpm prisma migrate dev --name init
-```
-
-3. Open Prisma Studio to view data:
-
-```bash
-pnpm prisma studio
-```
-
----
-
-## 🚀 Running the Server
-
-```bash
-pnpm dev
-```
-
-- Server running at `http://localhost:3333`
-- Swagger UI available at `http://localhost:3333/docs`
-
----
-
-## 📄 Swagger / POSTMAN
-
-- **Swagger UI:** `http://localhost:3333/docs`
-- **Postman Workspace:** `https://leonardo-tolotti-4727117.postman.co/workspace/a79e6221-1daf-4e81-a1ae-8c82fea7da97`
-
----
-
-## 🔑 Authentication
-
-- `POST /register` → Create a user
-- `POST /login` → Receive a JWT token
-- Use the token for protected routes in Swagger or Postman
-
-Example request body for registration:
-
-```json
-{
-  "email": "user@email.com",
-  "password": "password12345",
-  "nickname": "Merlin"
-}
-```
-
----
-
-## 📁 Project Structure
+## 🧱 Architecture
 
 ```
 src/
-├─ controllers/     # Business logic
-├─ routes/          # Route definitions
-├─ plugins/         # Fastify plugins (Swagger, JWT, etc.)
-├─ server.ts        # Server entry point
+├─ routes/        # Route definitions, one module per resource
+├─ controllers/   # Business logic
+├─ schemas/       # Zod schemas (validation + Swagger)
+├─ plugins/       # Fastify plugins: JWT auth, Swagger
+├─ lib/prisma.ts  # Prisma client (PostgreSQL adapter)
+└─ server.ts      # Entry point
 prisma/
-├─ schema.prisma    # Models and migrations
-docker-compose.yml  # PostgreSQL container
-.env                # Environment variables
+├─ schema.prisma  # Data model
+└─ migrations/
 ```
 
----
+## 📡 Endpoints
 
-## 📝 Scripts
+| Resource | Endpoints |
+|---|---|
+| Auth | `POST /auth/register` · `POST /auth/login` |
+| Users | `GET /users` · `GET /users/:id` · `PUT /users/:id` · `DELETE /users/:id` |
+| Groups | `GET /groups` · `POST /groups` · `GET/PUT/DELETE /groups/:id` · `GET/POST /groups/:id/members` · `DELETE /groups/:id/members/:userId` |
+| Games | `GET /games` · `POST /games` · `GET/PUT/DELETE /games/:id` |
+| Stats | `GET /stats/:userId` · `GET /stats/leaderboard` |
+
+Full request and response schemas are available in Swagger at `/docs`.
+
+## 🚀 Getting started
+
+**Requirements:** Node.js 20+, pnpm, Docker.
 
 ```bash
-pnpm dev       # Start server with TSX
-pnpm prisma generate
-pnpm prisma migrate dev --name init
-pnpm prisma studio
+git clone https://github.com/LeoTolotti/avalog_api.git
+cd avalog_api
+pnpm install
 ```
 
+Create a `.env` file in the project root:
+
+```env
+PORT=3333
+JWT_SECRET=your-secret
+DATABASE_URL=postgresql://avalog:avalog@localhost:5432/avalog
+```
+
+Start PostgreSQL, run the migrations and start the server:
+
+```bash
+docker compose up -d
+pnpm prisma generate
+pnpm prisma migrate dev
+pnpm dev
+```
+
+- API: `http://localhost:3333`
+- Swagger UI: `http://localhost:3333/docs`
+- Prisma Studio: `pnpm prisma studio`
+
+## 🔮 Roadmap
+
+- Achievements unlocked automatically from game results
+- Richer statistics per role and per group
+- Automated tests and CI
+
 ---
 
-## 🔮 Roadmap / MVP Phase
-
-- User registration and login
-- Group creation and member management
-- Adding game sessions with participants and results
-- Basic statistics dashboard
-- Global leaderboard
-
----
+Built by [Leonardo Tolotti](https://www.linkedin.com/in/leonardotolotti).
