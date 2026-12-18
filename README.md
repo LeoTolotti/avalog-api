@@ -19,7 +19,7 @@ REST API for **Avalog**, a web app to track and analyse sessions of the board ga
 - **Users**: profile with nickname and avatar
 - **Groups**: create play groups and manage members
 - **Games**: register sessions with participants, roles and results
-- **Stats**: per-user statistics and a global leaderboard
+- **Stats**: per-player wins (overall and per faction), most played and best role, recalculated whenever a game is recorded, edited or deleted; leaderboard filterable by faction and role
 - **Achievements**: data model for badges
 - **Validation & docs**: request/response schemas with Zod, auto-generated Swagger UI
 
@@ -135,11 +135,11 @@ GitHub Actions runs lint, format check, typecheck, tests and build on every push
 - **Prisma 7 with the `pg` adapter**: typed queries and versioned migrations; multi-step writes run in transactions.
 - **Permissions in one module** (`src/lib/permissions.ts`): routes call `assertGroupAdmin`, `assertSelf`, etc., so access rules are explicit and tested in one place.
 - **A single error shape**: a global handler maps validation, Prisma and HTTP errors to `{ error }` without leaking internals.
+- **Statistics recomputed from scratch** for the affected players inside the same transaction as the game change, instead of incrementing counters, so edits and deletions can never leave them out of sync.
 - **Integration tests against real PostgreSQL** instead of mocking Prisma: the permission rules depend on real queries and constraints.
 
 ## ⚠️ Known limitations
 
-- **Statistics are not computed yet**: `UserStatistics` rows are created at sign-up but not updated when games are recorded, so `/stats` and the leaderboard return zeros.
 - **Achievements** exist in the data model only; there are no endpoints or unlock rules.
 - **No pagination** on list endpoints, and the leaderboard is sorted in memory.
 - **Any signed-in user can list all users** (with emails), which is fine for a private group app but not for a public one.
@@ -147,7 +147,7 @@ GitHub Actions runs lint, format check, typecheck, tests and build on every push
 
 ## 🔮 Roadmap
 
-- Recalculate statistics when a game is recorded, then per-role and per-group stats
+- Per-group statistics
 - Achievements unlocked automatically from game results
 - Pagination on list endpoints
 - Refresh tokens and logout
