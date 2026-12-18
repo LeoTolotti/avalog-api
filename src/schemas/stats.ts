@@ -41,10 +41,12 @@ export const schemaStats = {
   },
   leaderboard: {
     tags: ['Stats'],
-    description: 'Get global leaderboard, sorted by win rate',
+    description:
+      'Leaderboard sorted by win rate. Filter by faction or role to rank only the games played that way',
     security: [{ BearerAuth: [] }],
     querystring: z.object({
-      minGames: z.number().optional(),
+      // Query strings arrive as text
+      minGames: z.coerce.number().int().min(1).optional(),
       faction: z.enum(['GOOD', 'EVIL']).optional(),
       role: z
         .enum([
