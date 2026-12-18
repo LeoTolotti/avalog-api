@@ -2,6 +2,7 @@
 
 REST API for **Avalog**, a web app to track and analyse sessions of the board game _The Resistance: Avalon_. It manages users, play groups, game sessions and player statistics, with JWT authentication and interactive Swagger docs.
 
+[![CI](https://github.com/LeoTolotti/avalog_api/actions/workflows/ci.yml/badge.svg)](https://github.com/LeoTolotti/avalog_api/actions/workflows/ci.yml)
 ![Node.js](https://img.shields.io/badge/Node.js_20-339933?style=flat-square&logo=node.js&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?style=flat-square&logo=typescript&logoColor=white)
 ![Fastify](https://img.shields.io/badge/Fastify-000000?style=flat-square&logo=fastify&logoColor=white)
@@ -114,11 +115,24 @@ pnpm dev
 | `pnpm db:migrate`           | Create and apply migrations (dev)    |
 | `pnpm db:deploy`            | Apply migrations (production)        |
 
+## 🧪 Tests
+
+Integration tests use [Vitest](https://vitest.dev) and Fastify's `inject`, against a real PostgreSQL database. They cover authentication, the permission rules above and the main flows for users, groups and games.
+
+```bash
+# create a test database once, then apply the migrations to it
+docker compose exec postgres createdb -U avalog avalog_test
+DATABASE_URL=postgresql://avalog:avalog@localhost:5432/avalog_test pnpm db:deploy
+
+pnpm test
+```
+
+GitHub Actions runs lint, format check, typecheck, tests and build on every push.
+
 ## 🔮 Roadmap
 
 - Achievements unlocked automatically from game results
 - Richer statistics per role and per group
-- Automated tests and CI
 
 ---
 
