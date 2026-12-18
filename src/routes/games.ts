@@ -8,6 +8,11 @@ import {
   getGames,
   updateGame,
 } from '../controllers/gamesController.js';
+import {
+  assertGameAdmin,
+  assertGroupMember,
+  assertParticipantsInGroup,
+} from '../lib/permissions.js';
 
 export async function gamesRoutes(app: FastifyTypedInstance) {
   app.get(
@@ -26,6 +31,11 @@ export async function gamesRoutes(app: FastifyTypedInstance) {
       schema: schemaGames.create,
     },
     async (request, reply) => {
+      await assertGroupMember(request.body.groupId, request.user.id);
+      await assertParticipantsInGroup(
+        request.body.groupId,
+        request.body.participants.map((p) => p.userId),
+      );
       const game = await createGame(request.body);
       return reply.status(201).send({ id: game.id });
     },
@@ -47,6 +57,13 @@ export async function gamesRoutes(app: FastifyTypedInstance) {
       schema: schemaGames.updateById,
     },
     async (request, reply) => {
+      const groupId = await assertGameAdmin(request.params.id, request.user.id);
+      if (request.body.participants) {
+        await assertParticipantsInGroup(
+          groupId,
+          request.body.participants.map((p) => p.userId),
+        );
+      }
       await updateGame(request.params.id, request.body);
       return reply.status(204).send();
     },
@@ -59,6 +76,7 @@ export async function gamesRoutes(app: FastifyTypedInstance) {
       schema: schemaGames.deleteById,
     },
     async (request, reply) => {
+      await assertGameAdmin(request.params.id, request.user.id);
       await deleteGame(request.params.id);
       return reply.status(204).send();
     },

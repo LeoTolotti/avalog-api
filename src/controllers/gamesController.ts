@@ -56,28 +56,31 @@ export async function updateGame(
 ) {
   const { participants, ...gameData } = data;
 
-  const updatedGame = await prisma.game.update({
-    where: { id: gameId },
-    data: gameData,
-  });
-
-  if (participants) {
-    await prisma.gameParticipant.deleteMany({ where: { gameId } });
-
-    await prisma.gameParticipant.createMany({
-      data: participants.map((p) => ({
-        gameId,
-        userId: p.userId,
-        role: p.role,
-        faction: p.faction,
-      })),
+  return prisma.$transaction(async (tx) => {
+    const updatedGame = await tx.game.update({
+      where: { id: gameId },
+      data: gameData,
     });
-  }
 
-  return updatedGame;
+    if (participants) {
+      await tx.gameParticipant.deleteMany({ where: { gameId } });
+      await tx.gameParticipant.createMany({
+        data: participants.map((p) => ({
+          gameId,
+          userId: p.userId,
+          role: p.role,
+          faction: p.faction,
+        })),
+      });
+    }
+
+    return updatedGame;
+  });
 }
 
 export async function deleteGame(gameId: string) {
-  await prisma.gameParticipant.deleteMany({ where: { gameId } });
-  return prisma.game.delete({ where: { id: gameId } });
+  return prisma.$transaction([
+    prisma.gameParticipant.deleteMany({ where: { gameId } }),
+    prisma.game.delete({ where: { id: gameId } }),
+  ]);
 }

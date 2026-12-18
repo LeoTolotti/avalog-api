@@ -1,13 +1,12 @@
 import { FastifyReply, FastifyRequest } from 'fastify';
 
 export async function authenticate(
-  request: FastifyRequest & { jwtVerify: () => Promise<void> }, // precisa tipar aqui
+  request: FastifyRequest,
   reply: FastifyReply,
 ) {
   try {
-    console.log('Autenticador chamado ✅');
     await request.jwtVerify();
-  } catch (err) {
+  } catch {
     return reply.status(401).send({ error: 'Unauthorized' });
   }
 }

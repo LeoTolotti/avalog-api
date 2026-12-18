@@ -28,11 +28,10 @@ export const schemaGroups = {
   },
   create: {
     tags: ['Groups'],
-    description: 'Create a new group',
+    description: 'Create a new group. The authenticated user becomes its admin',
     security: [{ BearerAuth: [] }],
     body: z.object({
       name: z.string().min(3),
-      adminId: z.string().uuid(),
     }),
     response: {
       201: z.object({ id: z.string().uuid() }),

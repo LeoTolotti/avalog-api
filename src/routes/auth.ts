@@ -19,7 +19,7 @@ export async function authRoutes(app: FastifyTypedInstance) {
     {
       schema: schemaAuth.login,
     },
-    async (request, reply) => {
+    async (request) => {
       const token = await loginUser(request.body, app);
       return { token };
     },

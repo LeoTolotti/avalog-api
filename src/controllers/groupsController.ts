@@ -7,13 +7,13 @@ export async function getGroups() {
   });
 }
 
-export async function createGroup(data: CreateGroupInput) {
+export async function createGroup(data: CreateGroupInput, adminId: string) {
   return prisma.group.create({
     data: {
       name: data.name,
       memberships: {
         create: {
-          userId: data.adminId,
+          userId: adminId,
           role: 'ADMIN',
         },
       },
@@ -36,11 +36,10 @@ export async function updateGroup(groupId: string, name: string) {
 }
 
 export async function deleteGroup(groupId: string) {
-  await prisma.membership.deleteMany({ where: { groupId } });
-
-  return prisma.group.delete({
-    where: { id: groupId },
-  });
+  return prisma.$transaction([
+    prisma.membership.deleteMany({ where: { groupId } }),
+    prisma.group.delete({ where: { id: groupId } }),
+  ]);
 }
 
 export async function addMember(groupId: string, data: AddMemberInput) {

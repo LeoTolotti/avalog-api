@@ -1,6 +1,6 @@
 # 🎲 Avalog API
 
-REST API for **Avalog**, a web app to track and analyse sessions of the board game *The Resistance: Avalon*. It manages users, play groups, game sessions and player statistics, with JWT authentication and interactive Swagger docs.
+REST API for **Avalog**, a web app to track and analyse sessions of the board game _The Resistance: Avalon_. It manages users, play groups, game sessions and player statistics, with JWT authentication and interactive Swagger docs.
 
 ![Node.js](https://img.shields.io/badge/Node.js_20-339933?style=flat-square&logo=node.js&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?style=flat-square&logo=typescript&logoColor=white)
@@ -29,8 +29,9 @@ src/
 ├─ routes/        # Route definitions, one module per resource
 ├─ controllers/   # Business logic
 ├─ schemas/       # Zod schemas (validation + Swagger)
-├─ plugins/       # Fastify plugins: JWT auth, Swagger
-├─ lib/prisma.ts  # Prisma client (PostgreSQL adapter)
+├─ plugins/       # Fastify plugins: JWT auth, Swagger, error handler
+├─ lib/           # Prisma client, permission checks, HTTP errors
+├─ app.ts         # App factory (used by the server and tests)
 └─ server.ts      # Entry point
 prisma/
 ├─ schema.prisma  # Data model
@@ -39,15 +40,40 @@ prisma/
 
 ## 📡 Endpoints
 
-| Resource | Endpoints |
-|---|---|
-| Auth | `POST /auth/register` · `POST /auth/login` |
-| Users | `GET /users` · `GET /users/:id` · `PUT /users/:id` · `DELETE /users/:id` |
-| Groups | `GET /groups` · `POST /groups` · `GET/PUT/DELETE /groups/:id` · `GET/POST /groups/:id/members` · `DELETE /groups/:id/members/:userId` |
-| Games | `GET /games` · `POST /games` · `GET/PUT/DELETE /games/:id` |
-| Stats | `GET /stats/:userId` · `GET /stats/leaderboard` |
+| Resource | Endpoints                                                                                                                             |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Auth     | `POST /auth/register` · `POST /auth/login`                                                                                            |
+| Users    | `GET /users` · `GET /users/:id` · `PUT /users/:id` · `DELETE /users/:id`                                                              |
+| Groups   | `GET /groups` · `POST /groups` · `GET/PUT/DELETE /groups/:id` · `GET/POST /groups/:id/members` · `DELETE /groups/:id/members/:userId` |
+| Games    | `GET /games` · `POST /games` · `GET/PUT/DELETE /games/:id`                                                                            |
+| Stats    | `GET /stats/:userId` · `GET /stats/leaderboard`                                                                                       |
 
-Full request and response schemas are available in Swagger at `/docs`.
+Full request and response schemas are available in Swagger at `/docs`. `GET /health` returns `{ "status": "ok" }`.
+
+## 🔐 Permissions
+
+All routes except `/auth/*` require a `Bearer` token.
+
+| Action                                | Who can do it                                             |
+| ------------------------------------- | --------------------------------------------------------- |
+| Edit or delete a user                 | Only that user                                            |
+| Create a group                        | Any user (becomes its admin)                              |
+| Rename or delete a group, add members | Group admins                                              |
+| Remove a member                       | Group admins, or the member themselves (leave)            |
+| Register a game                       | Group members; every participant must belong to the group |
+| Edit or delete a game                 | Admins of the game's group                                |
+
+## ⚠️ Errors
+
+Errors share one shape: `{ "error": "message" }`, plus `details` for validation errors.
+
+| Status | When                                                                        |
+| ------ | --------------------------------------------------------------------------- |
+| 400    | Invalid body or params                                                      |
+| 401    | Missing or invalid token, wrong email or password                           |
+| 403    | Authenticated, but not allowed (see Permissions)                            |
+| 404    | Resource not found                                                          |
+| 409    | Duplicate (e.g. email already registered) or still referenced by other data |
 
 ## 🚀 Getting started
 
@@ -59,26 +85,34 @@ cd avalog_api
 pnpm install
 ```
 
-Create a `.env` file in the project root:
+Copy the example environment file and adjust it if needed:
 
-```env
-PORT=3333
-JWT_SECRET=your-secret
-DATABASE_URL=postgresql://avalog:avalog@localhost:5432/avalog
+```bash
+cp .env.example .env
 ```
 
 Start PostgreSQL, run the migrations and start the server:
 
 ```bash
 docker compose up -d
-pnpm prisma generate
-pnpm prisma migrate dev
+pnpm db:migrate
 pnpm dev
 ```
 
 - API: `http://localhost:3333`
 - Swagger UI: `http://localhost:3333/docs`
 - Prisma Studio: `pnpm prisma studio`
+
+### Scripts
+
+| Script                      | What it does                         |
+| --------------------------- | ------------------------------------ |
+| `pnpm dev`                  | Start in watch mode                  |
+| `pnpm build` / `pnpm start` | Compile to `dist/` and run the build |
+| `pnpm typecheck`            | TypeScript check                     |
+| `pnpm lint` / `pnpm format` | ESLint and Prettier                  |
+| `pnpm db:migrate`           | Create and apply migrations (dev)    |
+| `pnpm db:deploy`            | Apply migrations (production)        |
 
 ## 🔮 Roadmap
 

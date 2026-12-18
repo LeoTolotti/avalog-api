@@ -1,6 +1,5 @@
 export type CreateGroupInput = {
   name: string;
-  adminId: string;
 };
 
 export type AddMemberInput = {
