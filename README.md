@@ -129,10 +129,32 @@ pnpm test
 
 GitHub Actions runs lint, format check, typecheck, tests and build on every push.
 
+## 🧠 Technical decisions
+
+- **Fastify + Zod type provider**: one Zod schema per route validates the request, types the handler and generates the Swagger docs, so they can't drift apart.
+- **Prisma 7 with the `pg` adapter**: typed queries and versioned migrations; multi-step writes run in transactions.
+- **Permissions in one module** (`src/lib/permissions.ts`): routes call `assertGroupAdmin`, `assertSelf`, etc., so access rules are explicit and tested in one place.
+- **A single error shape**: a global handler maps validation, Prisma and HTTP errors to `{ error }` without leaking internals.
+- **Integration tests against real PostgreSQL** instead of mocking Prisma: the permission rules depend on real queries and constraints.
+
+## ⚠️ Known limitations
+
+- **Statistics are not computed yet**: `UserStatistics` rows are created at sign-up but not updated when games are recorded, so `/stats` and the leaderboard return zeros.
+- **Achievements** exist in the data model only; there are no endpoints or unlock rules.
+- **No pagination** on list endpoints, and the leaderboard is sorted in memory.
+- **Any signed-in user can list all users** (with emails), which is fine for a private group app but not for a public one.
+- **Stateless JWT for 7 days**: no refresh tokens and no server-side logout or revocation.
+
 ## 🔮 Roadmap
 
+- Recalculate statistics when a game is recorded, then per-role and per-group stats
 - Achievements unlocked automatically from game results
-- Richer statistics per role and per group
+- Pagination on list endpoints
+- Refresh tokens and logout
+
+## 📄 License
+
+MIT. See [LICENSE](LICENSE).
 
 ---
 
