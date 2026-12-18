@@ -2,7 +2,7 @@
 
 REST API for **Avalog**, a web app to track and analyse sessions of the board game _The Resistance: Avalon_. It manages users, play groups, game sessions and player statistics, with JWT authentication and interactive Swagger docs.
 
-[![CI](https://github.com/LeoTolotti/avalog_api/actions/workflows/ci.yml/badge.svg)](https://github.com/LeoTolotti/avalog_api/actions/workflows/ci.yml)
+[![CI](https://github.com/LeoTolotti/avalog-api/actions/workflows/ci.yml/badge.svg)](https://github.com/LeoTolotti/avalog-api/actions/workflows/ci.yml)
 ![Node.js](https://img.shields.io/badge/Node.js_20-339933?style=flat-square&logo=node.js&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?style=flat-square&logo=typescript&logoColor=white)
 ![Fastify](https://img.shields.io/badge/Fastify-000000?style=flat-square&logo=fastify&logoColor=white)
@@ -81,8 +81,8 @@ Errors share one shape: `{ "error": "message" }`, plus `details` for validation 
 **Requirements:** Node.js 20+, pnpm, Docker.
 
 ```bash
-git clone https://github.com/LeoTolotti/avalog_api.git
-cd avalog_api
+git clone https://github.com/LeoTolotti/avalog-api.git
+cd avalog-api
 pnpm install
 ```
 

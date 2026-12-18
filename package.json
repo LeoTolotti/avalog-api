@@ -1,5 +1,5 @@
 {
-  "name": "api-avalog",
+  "name": "avalog-api",
   "version": "1.0.0",
   "description": "REST API for Avalog, a tracker for The Resistance: Avalon game sessions",
   "main": "dist/server.js",
