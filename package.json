@@ -1,15 +1,25 @@
 {
   "name": "api-avalog",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "REST API for Avalog, a tracker for The Resistance: Avalon game sessions",
+  "main": "dist/server.js",
   "scripts": {
-    "dev": "tsx watch --env-file .env src/server.ts"
+    "dev": "tsx watch --env-file .env src/server.ts",
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node --env-file .env dist/server.js",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "db:deploy": "prisma migrate deploy",
+    "postinstall": "prisma generate"
   },
   "type": "module",
   "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "author": "Leonardo Tolotti",
+  "license": "MIT",
   "packageManager": "pnpm@10.26.0",
   "dependencies": {
     "@fastify/cors": "^11.2.0",
@@ -26,11 +36,16 @@
     "zod": "^4.2.1"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@types/bcrypt": "^6.0.0",
     "@types/node": "^25.0.3",
     "@types/pg": "^8.16.0",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "prettier": "^3.10.3",
     "prisma": "^7.1.0",
     "tsx": "^4.21.0",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.76.0"
   }
 }
