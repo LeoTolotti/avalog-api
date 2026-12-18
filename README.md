@@ -47,7 +47,7 @@ prisma/
 | Users    | `GET /users` · `GET /users/:id` · `PUT /users/:id` · `DELETE /users/:id`                                                              |
 | Groups   | `GET /groups` · `POST /groups` · `GET/PUT/DELETE /groups/:id` · `GET/POST /groups/:id/members` · `DELETE /groups/:id/members/:userId` |
 | Games    | `GET /games` · `POST /games` · `GET/PUT/DELETE /games/:id`                                                                            |
-| Stats    | `GET /stats/:userId` · `GET /stats/leaderboard`                                                                                       |
+| Stats    | `GET /stats/:userId` · `GET /stats/leaderboard?minGames=&faction=&role=`                                                              |
 
 Full request and response schemas are available in Swagger at `/docs`. `GET /health` returns `{ "status": "ok" }`.
 
